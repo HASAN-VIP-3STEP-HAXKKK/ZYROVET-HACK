@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CYBER-CORE PRO FINAL</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <style>
+        body, html { margin:0; padding:0; height:100%; overflow:hidden; background:#000; }
+        iframe { width:100%; height:100%; border:0; }
+        
+        #box { 
+            position: fixed; top: 80px; left: 15px; width: 260px; 
+            background: #fff; border: 3px solid #000;
+            border-radius: 15px; padding: 15px; z-index: 9999;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+            color: #000; font-family: sans-serif; touch-action: none;
+            box-sizing: border-box;
+        }
+        .small-mode { transform: scale(0.6); transform-origin: top left; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; margin-bottom: 10px; padding-bottom: 5px; cursor: move; }
+        .small-btn { background: #000; color: #fff; border: none; padding: 5px 10px; font-size: 10px; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        
+        input { width: 100%; padding: 10px; margin: 5px 0; background: #eee; border: 1px solid #000; color: #000; border-radius: 5px; box-sizing: border-box; font-weight: bold; }
+        button { width: 100%; padding: 10px; background: #000; color: #fff; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        #res { font-size: 35px; text-align: center; margin-top: 10px; font-weight: 900; color: #000; }
+    </style>
+</head>
+<body>
+
+    <iframe src="https://zyrobet.com/register?invitationCode=870810"></iframe>
+
+    <div id="box">
+        <div class="header" id="drag-handle">
+            <div style="font-weight:bold;">CYBER CORE</div>
+            <button class="small-btn" onclick="toggleSmall()">0.6x</button>
+        </div>
+        
+        <div id="login-area">
+            <input type="password" id="passInput" placeholder="ACCESS KEY">
+            <button onclick="checkPass()">LOGIN</button>
+        </div>
+        <div id="panel-area" style="display:none;">
+            <input type="tel" id="numInput" placeholder="5 DIGITS (0-9)" maxlength="5">
+            <button onclick="getSignal()">GET SIGNAL</button>
+            <div id="res">---</div>
+        </div>
+    </div>
+
+<script>
+    const firebaseConfig = { apiKey: "AIzaSyCFNfJZCOZ0mfA01E60PhVjCd70ZnVmK_Q", databaseURL: "https://hack-2-1fb71-default-rtdb.firebaseio.com", projectId: "hack-2-1fb71" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    function toggleSmall() { document.getElementById('box').classList.toggle('small-mode'); }
+
+    // সব ডিভাইসে নড়াচড়া করার জন্য টাচ লজিক
+    const box = document.getElementById('box');
+    let isDragging = false, offX, offY;
+
+    const startDrag = (e) => {
+        isDragging = true;
+        let clientX = e.clientX || e.touches[0].clientX;
+        let clientY = e.clientY || e.touches[0].clientY;
+        offX = clientX - box.offsetLeft;
+        offY = clientY - box.offsetTop;
+    };
+
+    const drag = (e) => {
+        if (!isDragging) return;
+        let clientX = e.clientX || e.touches[0].clientX;
+        let clientY = e.clientY || e.touches[0].clientY;
+        box.style.left = (clientX - offX) + 'px';
+        box.style.top = (clientY - offY) + 'px';
+        box.style.right = 'auto';
+    };
+
+    box.addEventListener('mousedown', startDrag);
+    box.addEventListener('touchstart', startDrag, {passive:false});
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('touchmove', drag, {passive:false});
+    document.addEventListener('mouseup', () => isDragging = false);
+    document.addEventListener('touchend', () => isDragging = false);
+
+    // পাসওয়ার্ড ও লজিক
+    let currentPass = "";
+    db.ref('password').on('value', snap => { currentPass = snap.val(); });
+
+    function checkPass() {
+        if(document.getElementById('passInput').value === currentPass) {
+            document.getElementById('login-area').style.display = 'none';
+            document.getElementById('panel-area').style.display = 'block';
+        } else { alert("ACCESS DENIED"); }
+    }
+
+    function getSignal() {
+        let input = document.getElementById('numInput').value;
+        if(input.length !== 5) return alert("ENTER 5 DIGITS");
+        let arr = input.split('').map(Number);
+        let val = (Math.max(...arr) - Math.min(...arr)) * arr[2];
+        document.getElementById('res').innerText = (val % 2 === 0) ? "BIG" : "SMALL";
+    }
+</script>
+</body>
+</html>
